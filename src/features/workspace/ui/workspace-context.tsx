@@ -69,7 +69,8 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         if (state.searchQuery.trim()) {
             const query = state.searchQuery.toLowerCase();
             result = result.filter((board) => 
-                board.title.toLowerCase().includes(query)
+                board.title.toLowerCase().includes(query) ||
+                board.description.toLowerCase().includes(query)
             );
         }
 
