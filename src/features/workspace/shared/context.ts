@@ -9,10 +9,12 @@ export type WorkspaceContextType = {
     boards: Board[]
 };
 
-export type WorkspaceDispatchContextType = Dispatch<{
-    type: 'SET_SEARCH_QUERY' | 'SET_SORT_BY' | 'SET_VIEW_MODE';
-    payload: string;
-}>;
+export type WorkspaceAction = 
+    | { type: 'SET_SEARCH_QUERY'; payload: string }
+    | { type: 'SET_SORT_BY'; payload: SortOption }
+    | { type: 'SET_VIEW_MODE'; payload: ViewMode };
+
+export type WorkspaceDispatchContextType = Dispatch<WorkspaceAction>;
 
 export const WorkspaceContext = createContext<WorkspaceContextType>({
     searchQuery: '',

@@ -1,6 +1,6 @@
-import { useReducer } from "react";
+import { useMemo, useReducer } from "react";
 import type { SortOption, ViewMode } from "@/features/workspace/shared/types";
-import { WorkspaceContext, WorkspaceDispatchContext } from "@/features/workspace/shared/context";
+import { WorkspaceContext, WorkspaceDispatchContext, type WorkspaceAction } from "@/features/workspace/shared/context";
 import type { Board } from "@/shared/lib/types";
 
 const boards = [
@@ -38,11 +38,7 @@ function reducer(state: {
     sortBy: SortOption;
     viewMode: ViewMode;
     boards: Board[];
-}, action: {
-    type: string;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    payload: any;
-}) {
+}, action: WorkspaceAction) {
     switch (action.type) {
         case "SET_SEARCH_QUERY":
             return { ...state, searchQuery: action.payload };
@@ -66,8 +62,41 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         }
     );
 
+    const filteredAndSortedBoards = useMemo(() => {
+        let result = [...state.boards];
+
+        // Filter by search query
+        if (state.searchQuery.trim()) {
+            const query = state.searchQuery.toLowerCase();
+            result = result.filter((board) => 
+                board.title.toLowerCase().includes(query)
+            );
+        }
+
+        // sort by sort option
+        result.sort((a, b) => {
+            switch (state.sortBy) {
+                case "az":
+                    return a.title.localeCompare(b.title);
+                case "za":
+                    return b.title.localeCompare(a.title);
+                case "recent":
+                    return b.createdAt.getTime() - a.createdAt.getTime();
+                case "oldest":
+                    return a.createdAt.getTime() - b.createdAt.getTime();
+                default:
+                    return 0;
+            }
+        })
+        return result;
+    }, [state.boards, state.searchQuery, state.sortBy]);
+
+    const contextValue = {
+        ...state,
+        boards: filteredAndSortedBoards,
+    }
     return (
-        <WorkspaceContext value={state}>
+        <WorkspaceContext value={contextValue}>
             <WorkspaceDispatchContext value={dispatch}>
                 {children}
             </WorkspaceDispatchContext>
